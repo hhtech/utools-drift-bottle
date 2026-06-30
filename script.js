@@ -8,20 +8,20 @@
   const MAX_REPLY_LENGTH = 300;
   const SUBMIT_COOLDOWN_MS = 10 * 1000;
   const BLOCKED_PATTERNS = [
-    "约炮",
-    "裸聊",
-    "招嫖",
-    "嫖娼",
-    "赌博",
-    "刷单",
-    "加微信",
-    "加v",
+    "绾︾偖",
+    "瑁歌亰",
+    "鎷涘珫",
+    "瀚栧",
+    "璧屽崥",
+    "鍒峰崟",
+    "鍔犲井淇?,
+    "鍔爒",
     "vx",
-    "电报群",
+    "鐢垫姤缇?,
     "telegram",
-    "代开发票",
-    "办证",
-    "买卖账号"
+    "浠ｅ紑鍙戠エ",
+    "鍔炶瘉",
+    "涔板崠璐﹀彿"
   ];
 
   const state = {
@@ -105,11 +105,20 @@
   function loadSettings() {
     const stored = normalizeSettings(readStorage(STORAGE_KEY, null));
     const bootstrapped = normalizeSettings(window.DRIFT_BOTTLE_BOOTSTRAP);
-    state.settings = stored || bootstrapped;
+    const shouldRefreshStoredSettings =
+      bootstrapped &&
+      (!stored ||
+        stored.owner !== bootstrapped.owner ||
+        stored.repo !== bootstrapped.repo ||
+        stored.token !== bootstrapped.token);
 
-    if (!stored && bootstrapped) {
+    if (shouldRefreshStoredSettings) {
+      state.settings = bootstrapped;
       writeStorage(STORAGE_KEY, bootstrapped);
+      return;
     }
+
+    state.settings = stored || bootstrapped;
   }
 
   function speak(message) {
@@ -142,7 +151,7 @@
       return error.message.trim();
     }
 
-    return fallbackMessage || "操作失败";
+    return fallbackMessage || "鎿嶄綔澶辫触";
   }
 
   function escapeHtml(value) {
@@ -167,19 +176,19 @@
       const day = 24 * hour;
 
       if (diff < minute) {
-        return "刚刚";
+        return "鍒氬垰";
       }
 
       if (diff < hour) {
-        return `${Math.max(1, Math.floor(diff / minute))}分钟前`;
+        return `${Math.max(1, Math.floor(diff / minute))}鍒嗛挓鍓峘;
       }
 
       if (diff < day) {
-        return `${Math.max(1, Math.floor(diff / hour))}小时前`;
+        return `${Math.max(1, Math.floor(diff / hour))}灏忔椂鍓峘;
       }
 
       if (diff < 30 * day) {
-        return `${Math.max(1, Math.floor(diff / day))}天前`;
+        return `${Math.max(1, Math.floor(diff / day))}澶╁墠`;
       }
 
       return new Intl.DateTimeFormat("zh-CN", {
@@ -212,7 +221,7 @@
   function normalizeModerationText(text) {
     return String(text || "")
       .toLowerCase()
-      .replace(/[\s\-_.:：,，;；|]/g, "");
+      .replace(/[\s\-_.:锛?锛?锛泑]/g, "");
   }
 
   function findBlockedPattern(text) {
@@ -223,16 +232,16 @@
   function validateMessage(message, mode) {
     const text = String(message || "").trim();
     if (!text) {
-      return "写一点内容再发出吧";
+      return "鍐欎竴鐐瑰唴瀹瑰啀鍙戝嚭鍚?;
     }
 
     const maxLength = mode === "throw" ? MAX_THROW_LENGTH : MAX_REPLY_LENGTH;
     if (text.length > maxLength) {
-      return mode === "throw" ? `字数稍多了，请控制在 ${MAX_THROW_LENGTH} 字内` : `字数稍多了，请控制在 ${MAX_REPLY_LENGTH} 字内`;
+      return mode === "throw" ? `瀛楁暟绋嶅浜嗭紝璇锋帶鍒跺湪 ${MAX_THROW_LENGTH} 瀛楀唴` : `瀛楁暟绋嶅浜嗭紝璇锋帶鍒跺湪 ${MAX_REPLY_LENGTH} 瀛楀唴`;
     }
 
     if (findBlockedPattern(text)) {
-      return "这段话不太适合放进海里，请换一种更温和的表达。功德 -1";
+      return "杩欐璇濅笉澶€傚悎鏀捐繘娴烽噷锛岃鎹竴绉嶆洿娓╁拰鐨勮〃杈俱€傚姛寰?-1";
     }
 
     return "";
@@ -268,7 +277,7 @@
       els.modalTextarea.placeholder = "";
       renderSalvageDisplay();
     } else if (mode === "salvage-reply") {
-      els.modalTextarea.placeholder = "写下回复";
+      els.modalTextarea.placeholder = "鍐欎笅鍥炲";
       els.modalDisplay.innerHTML = "";
     } else {
       els.modalTextarea.placeholder = "";
@@ -307,7 +316,7 @@
 
   async function githubRequest(path, options) {
     if (!state.settings) {
-      throw new Error("缺少配置");
+      throw new Error("缂哄皯閰嶇疆");
     }
 
     const response = await fetch(`https://api.github.com${path}`, {
@@ -428,47 +437,47 @@
     els.modalDisplay.innerHTML = `
       <div class="bottle-card">
         <div class="modal-body">${bodyToHtml(bottle.content)}</div>
-        <div class="bottle-meta">#${escapeHtml(String(bottle.number || ""))} · ${escapeHtml(formatDate(bottle.created_at || ""))}</div>
+        <div class="bottle-meta">#${escapeHtml(String(bottle.number || ""))} 路 ${escapeHtml(formatDate(bottle.created_at || ""))}</div>
       </div>
       ${repliesHtml}
     `;
   }
 
   function openThrow() {
-    openModal("throw", "", "提交", false);
+    openModal("throw", "", "鎻愪氦", false);
   }
 
   async function openSalvage() {
     if (!state.settings) {
-      openModal("close", "不可用", "关闭", true);
+      openModal("close", "涓嶅彲鐢?, "鍏抽棴", true);
       return;
     }
 
     setLoading(true);
-    speak("打捞中");
+    speak("鎵撴崬涓?);
 
     try {
       await refreshBottles();
 
       if (!state.myBottleCount) {
-        openModal("close", "先丢一个", "关闭", true);
-        speak("先丢一个");
+        openModal("close", "鍏堜涪涓€涓?, "鍏抽棴", true);
+        speak("鍏堜涪涓€涓?);
         return;
       }
 
       const bottle = chooseBottle();
       if (!bottle) {
-        openModal("close", "海里现在没有漂流瓶", "关闭", true);
-        speak("空");
+        openModal("close", "娴烽噷鐜板湪娌℃湁婕傛祦鐡?, "鍏抽棴", true);
+        speak("绌?);
         return;
       }
 
       state.currentBottle = bottle;
       state.currentComments = await fetchComments(bottle.number);
-      openModal("salvage-view", bottle.content, "回复", true);
-      speak("已打捞到一个漂流瓶");
+      openModal("salvage-view", bottle.content, "鍥炲", true);
+      speak("宸叉墦鎹炲埌涓€涓紓娴佺摱");
     } catch (error) {
-      openModal("close", getErrorMessage(error, "打捞失败"), "关闭", true);
+      openModal("close", getErrorMessage(error, "鎵撴崬澶辫触"), "鍏抽棴", true);
     } finally {
       setLoading(false);
     }
@@ -484,21 +493,21 @@
 
     const cooldownSeconds = getSubmitCooldownSeconds();
     if (cooldownSeconds > 0) {
-      showNotice(`${cooldownSeconds} 秒后再试`);
+      showNotice(`${cooldownSeconds} 绉掑悗鍐嶈瘯`);
       return;
     }
 
     setLoading(true);
-    speak("提交中");
+    speak("鎻愪氦涓?);
 
     try {
-      const firstLine = message.split("\n").find((line) => line.trim()) || "匿名";
+      const firstLine = message.split("\n").find((line) => line.trim()) || "鍖垮悕";
       await githubRequest(
         `/repos/${encodeURIComponent(state.settings.owner)}/${encodeURIComponent(state.settings.repo)}/issues`,
         {
           method: "POST",
           body: {
-            title: `漂流瓶｜${firstLine.slice(0, 22)}`,
+            title: `婕傛祦鐡讹綔${firstLine.slice(0, 22)}`,
             body: `${BOTTLE_MARKER}\n${message}`
           }
         }
@@ -506,10 +515,10 @@
 
       rememberSubmitAt();
       closeModal();
-      showNotice("已丢出，功德 +1");
+      showNotice("宸蹭涪鍑猴紝鍔熷痉 +1");
       await refreshBottles();
     } catch (error) {
-      showNotice(getErrorMessage(error, "提交失败"));
+      showNotice(getErrorMessage(error, "鎻愪氦澶辫触"));
     } finally {
       setLoading(false);
     }
@@ -529,12 +538,12 @@
 
     const cooldownSeconds = getSubmitCooldownSeconds();
     if (cooldownSeconds > 0) {
-      showNotice(`${cooldownSeconds} 秒后再试`);
+      showNotice(`${cooldownSeconds} 绉掑悗鍐嶈瘯`);
       return;
     }
 
     setLoading(true);
-    speak("回复中");
+    speak("鍥炲涓?);
 
     try {
       await githubRequest(
@@ -549,9 +558,9 @@
 
       rememberSubmitAt();
       closeModal();
-      showNotice("回复已送达，功德 +1");
+      showNotice("鍥炲宸查€佽揪锛屽姛寰?+1");
     } catch (error) {
-      showNotice(getErrorMessage(error, "回复失败"));
+      showNotice(getErrorMessage(error, "鍥炲澶辫触"));
     } finally {
       setLoading(false);
     }
@@ -564,7 +573,7 @@
     }
 
     if (state.mode === "salvage-view") {
-      openModal("salvage-reply", "", "提交回复", false);
+      openModal("salvage-reply", "", "鎻愪氦鍥炲", false);
       return;
     }
 
@@ -616,7 +625,7 @@
       try {
         await refreshBottles();
       } catch (error) {
-        showNotice(getErrorMessage(error, "初始化失败"));
+        showNotice(getErrorMessage(error, "鍒濆鍖栧け璐?));
       }
     }
   }
